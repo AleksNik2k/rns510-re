@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-Note: this license covers the documentation and the original tools in this
-repository. It does NOT cover, and this repository does not distribute, any
-Continental/VW firmware, VW/HERE/Navteq map data, or third-party tools — those
-remain the property of their respective owners.

@@ -225,3 +225,10 @@ disk itself; sizes are percentage-based. See `partition-sizing.md`.
   <https://remkoweijnen.nl/blog/2011/09/27/rns-510-startup-logomy-thoughts/>
 - bousqi/SMEG_PLUS — a related MPC5200/VxWorks/TFFS head unit, for comparison:
   <https://github.com/bousqi/SMEG_PLUS>
+
+## License
+
+[MIT](LICENSE). The license covers the documentation and the original tools in this
+repository. It does NOT cover, and this repository does not distribute, any
+Continental/VW firmware, VW/HERE/Navteq map data, or third-party tools — those
+remain the property of their respective owners.
