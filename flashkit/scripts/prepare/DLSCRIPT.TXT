@@ -2,7 +2,9 @@ BOOTMODE_SWL
 SHOW_SCREEN 1 16 SWL_SCREEN_PROGRESS
 EXPECTED_TIME 60
 # 1) Partition + format the (blank) disk. Recipe = <count> <fsType pct> ...
-#    3xxx/5xxx layout (3 partitions, 50/25/25%, FS types 3/2/3) — matches the map tool.
+#    3xxx/5xxx layout (3 partitions, 50/25/25%, FS types 3/2/3).
+#    VERIFIED against a genuine installed 8557 HDD: the real disk is exactly
+#    p1 0x88 18.6G / p2 FAT32 9.3G / p3 0x88 9.3G = 50/25/25, FS 3/2/3.
 #    For a 1xxx/2xxx target use the 2-partition form instead (see README).
 MULTI_VERIFY_HDD 3 3 50 2 25 3 25 0 0
 EXPECTED_TIME 3600

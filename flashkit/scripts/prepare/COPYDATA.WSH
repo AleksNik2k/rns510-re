@@ -1,30 +1,27 @@
-# rns510-flashkit: copy map/speech/POI data from SD (/sda) to HDD (/hdb*)
-# Mirrors the structure the firmware's own map tool creates (VIM.WSH).
-# /sda layout (prepared by the PC builder):  /sda/mapsdvd/... , /sda/maps/ , /sda/speech/
+# rns510-flashkit: copy map/speech data from SD (/sda) to HDD (/hdb2)
+# VERIFIED against a genuine installed 8557 HDD. On that unit /hdb2 (FAT32) holds
+# exactly three things, which we reproduce:
+#   dvd/            the map DVD, copied verbatim
+#   speech/         the TTS language package (uvo_*/sds_* zips + SpeechRes.xml)
+#   hddfiles.log    the install manifest
+#
+# /sda layout prepared by the PC builder (build-sd):
+#   /sda/mapsdvd/...        -> /hdb2/dvd        (verbatim)
+#   /sda/speech/...         -> /hdb2/speech     (verbatim)
+#   /sda/maps/hddfiles.log  -> /hdb2/hddfiles.log
+#
+# Do NOT hand-create the dvd/ subtree: xcopy recreates it from the source with the
+# genuine (upper-case) casing (DB, DBAL, EDB/POI, TPD, TELEMAT/TMC2/{LAN,LOC},
+# SPEECH/PARTS, config, FILES.CFG, CDROM.TOC, DBINFO.TXT).
+#
+# CAUTION (unvalidated on HW): the genuine VIM.WSH used a single `sp xcopy`. `sp`
+# spawns the copy as a task, so two spawned copies plus the final copy() could race.
+# If that shows up on hardware, drop `sp` to run them blocking, or chain with a wait.
 cd("/hdb2")
 mkdir("dvd")
-cd("/hdb2/dvd")
-mkdir("db")
-mkdir("config")
-mkdir("tpd")
-mkdir("EDB")
-cd("/hdb2/dvd/EDB")
-mkdir("POI")
-cd("/hdb2/dvd")
-mkdir("telemat")
-cd("/hdb2/dvd/telemat")
-mkdir("tmc2")
-cd("/hdb2/dvd/telemat/tmc2")
-mkdir("lan")
-mkdir("loc")
-cd("/hdb2/dvd")
-mkdir("dbal")
-mkdir("speech")
-cd("/hdb2/dvd/speech")
-mkdir("parts")
-cd("/hdb2/dvd")
-# bulk copy the map tree from SD:
 sp xcopy("/sda/mapsdvd","/hdb2/dvd")
+mkdir("speech")
+sp xcopy("/sda/speech","/hdb2/speech")
 copy("/sda/maps/hddfiles.log", "/hdb2/hddfiles.log")
 IL_Flush
 IL_Flush

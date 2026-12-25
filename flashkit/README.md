@@ -70,7 +70,9 @@ The PC builder (`pc/rns510_flashkit.py`) assembles the boot-CD ISO and the SD
 tree from a user-supplied genuine `SWL.FLI` + `FHDD6.FLI` + map data.
 
 ## What the PC builder does
-- Lays out the FAT32 SD card: `/mapsdvd/...`, `/speech/...`, optional firmware.
+- Lays out the FAT32 SD card: `/mapsdvd/...`, `/speech/...`, `/maps/hddfiles.log`,
+  optional firmware (`build-sd --maps ... --speech ... --hddfiles ...`). A genuine
+  installed HDD carries all three of `dvd/`, `speech/` and `hddfiles.log` on `/hdb2`.
 - Builds a minimal ISO9660 boot CD: `BLSCRIPT.CFG`, `SWL/.../SWL.FLI`,
   `CONFIG/DLSCRIPT.TXT`, the `WA/*.WSH`, a placeholder `CRC.16` (advisory).
 - Never ships Continental firmware: you supply `SWL.FLI`/`FHDD6.FLI` extracted
@@ -104,5 +106,14 @@ The `MULTI_VERIFY_HDD` FS-types differ by version — match the target firmware 
 - 1xxx/2xxx: `hdTermConfigurePartition(2,2,67,33)` → 2 parts, FS 3/2 (map tool FORMHDB1).
 - 3810: `MULTI_VERIFY_HDD 3 3 50 2 25 2 25` → 3 parts 50/25/25, FS 3/2/2.
 - 5238: `MULTI_VERIFY_HDD 3 3 50 2 25 3 25` → 3 parts 50/25/25, FS 3/2/3.
-The 3rd (POI) partition's FS type changed 3810(2) → 5238(3). `scripts/prepare/DLSCRIPT.TXT`
+The 3rd partition's FS type changed 3810(2) → 5238(3). `scripts/prepare/DLSCRIPT.TXT`
 carries the 5238 form; swap to the 3810 form if flashing a 3810-generation unit.
+
+**Verified:** a full image of a genuine installed 5xxx HDD (40 GB) is exactly
+`p1 0x88 18.6G / p2 FAT32 9.3G / p3 0x88 9.3G` = 50/25/25, FS 3/2/3 — so the 5238 form
+reproduces it byte-for-byte. Only **P2 (FAT32)** is PC-readable, and it holds the whole
+map payload: `dvd/` (map DB **and** `EDB/POI/POI.DB3`), `speech/` and `hddfiles.log`.
+**P1 and P3 are FS-type-3 ViennaFFS** volumes the unit builds itself (each starts with a
+nested "Wind River DosFs 2.0 Partition Table", not a FAT boot record), so flashkit only
+has to lay down `/hdb2` — the unit regenerates P1/P3 from it. No firmware/coding is on the
+HDD (both are in NAND).

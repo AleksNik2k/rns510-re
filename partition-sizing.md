@@ -17,6 +17,23 @@ proportionally larger partitions on a larger disk — you rarely need to change 
 numbers; you just fit a bigger disk. The loader validates each partition and
 reformats any that are missing or the wrong filesystem type.
 
+## Verified against a genuine unit
+
+A full image of an original installed RNS-510 HDD (a 40 GB drive, 5xxx-era firmware)
+confirms this layout exactly:
+
+```
+p1   18.6 GB   type 0x88  ViennaFFS  (50%)   unit-built runtime map DB
+p2    9.3 GB   type 0x0c  FAT32      (25%)   the map DVD copy: dvd/ + speech/ + hddfiles.log
+p3    9.3 GB   type 0x88  ViennaFFS  (25%)   unit-built runtime volume
+```
+
+So `MULTI_VERIFY_HDD 3 3 50 2 25 3 25` (FS 3/2/3) reproduces a genuine 5xxx disk
+byte-for-byte. Only the FAT32 P2 is readable on a PC; it carries the complete DVD
+dataset — map DB, the POI database (`EDB/POI/POI.DB3`, ~1 GB), TPD/junction views, TMC,
+DBAL — plus the speech package and `hddfiles.log`. **No firmware and no coding live on
+the HDD** (both are in NAND), so a prepared HDD never needs them.
+
 ## Match the partition count + FS types to the firmware generation
 
 This is the part that must be right. The partition **count** and the **FS-type
@@ -34,9 +51,14 @@ Note the only difference between the 3810 and 5238 three-partition forms is the
 firmware you are flashing. Ready-to-copy fragments are in
 [`tools/partition/MULTI_VERIFY_HDD-examples.txt`](tools/partition/MULTI_VERIFY_HDD-examples.txt).
 
-Partition roles (by convention): **P1 = maps**, **P2 = music / speech**, **P3 = POI**
-(3xxx+ only). Keep the maps partition comfortably larger than your map data (a West
-Europe set is ~4–5 GB; a full Europe set is larger).
+Partition roles — **verified against a genuine installed 8557 unit** (40 GB disk, split
+18.6 / 9.3 / 9.3 GB): the **FAT32 partition is P2 (the middle one)** and holds the entire
+map payload copied from the DVD — `dvd/` (the map DB **and** the POI database
+`EDB/POI/POI.DB3`, ~1 GB), the `speech/` TTS package and `hddfiles.log` (~6.5 GB used for
+West Europe). **P1** and **P3** are **FS-type-3 (ViennaFFS)** volumes the unit builds and
+fills itself — they are **not PC-mountable** (each starts with a nested "Wind River DosFs
+2.0 Partition Table", not a FAT boot record). Keep P1 (the largest, 50 %) comfortably
+above your map-data size (a West Europe set is ~4–5 GB; a full Europe set is larger).
 
 ## Suggested sizes per common disk size (at the stock ratios)
 
@@ -87,7 +109,9 @@ Config line: `MULTI_VERIFY_HDD 3 3 <P1> 2 <P2> 3 <P3> 0 0`.
 Guidance:
 - **P1 (maps)** must stay ≥ your map data (West Europe ≈ 4–5 GB; a full Europe set is
   larger). Avoid dropping P1 below ~30 % on disks under 64 GB.
-- **P3 (POI)** only holds `POI.db3` (a few hundred MB), so a small POI share is fine.
+- **P3** is a unit-built ViennaFFS volume, not a FAT partition you populate; the POI
+  database file `POI.DB3` (~1 GB in the 8557 set) is delivered on the **FAT32 P2** inside
+  `dvd/EDB/POI/`. Size P2 to fit the whole DVD payload (~6.5 GB for West Europe 8557).
 - All custom ratios are **not validated on hardware** — the firmware may assume the
   stock split in places, so verify maps + music still load after flashing. Stay with
   the stock 50 / 25 / 25 unless you have a reason to change it.

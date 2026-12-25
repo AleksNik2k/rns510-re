@@ -21,7 +21,12 @@ Usage:
   rns510_flashkit.py prepare-iso --swl SWL.FLI -o prepare.iso \
       [--fhdd FHDD6.FLI --ahdd A_HDD.FRG]         # enable SD firmware flash
   rns510_flashkit.py build-sd --maps /path/to/mapsdvd --out /media/SDCARD \
+      [--speech /path/to/speech --hddfiles /path/to/hddfiles.log] \
       [--fhdd FHDD6.FLI --ahdd A_HDD.FRG]
+
+A genuine installed HDD (/hdb2) carries three things: dvd/ (the map DVD), speech/
+(the TTS language package) and hddfiles.log. COPYDATA.WSH restores all three, so a
+faithful SD needs --maps AND --speech AND --hddfiles.
 """
 import argparse, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -141,6 +146,23 @@ def cmd_build_sd(a):
     dst = out / "mapsdvd"
     print(f"copying map tree {maps} -> {dst} ...")
     shutil.copytree(maps, dst, dirs_exist_ok=True)
+    # Top-level TTS speech package -> /sda/speech (COPYDATA puts it at /hdb2/speech).
+    if a.speech:
+        spk = _need_dir(a.speech, "speech package dir")
+        print(f"copying speech pack {spk} -> {out / 'speech'} ...")
+        shutil.copytree(spk, out / "speech", dirs_exist_ok=True)
+    else:
+        print("WARNING: no --speech given; a genuine unit has /hdb2/speech and "
+              "COPYDATA.WSH will try /sda/speech. Supply it for a faithful restore.")
+    # Install manifest -> /sda/maps/hddfiles.log (COPYDATA copies it to /hdb2 root).
+    if a.hddfiles:
+        hf = _need(a.hddfiles, "hddfiles.log")
+        (out / "maps").mkdir(exist_ok=True)
+        shutil.copy(hf, out / "maps" / "hddfiles.log")
+        print(f"staged {hf} -> {out / 'maps' / 'hddfiles.log'}")
+    else:
+        print("WARNING: no --hddfiles given; COPYDATA.WSH will try "
+              "/sda/maps/hddfiles.log. Supply it for a faithful restore.")
     if a.fhdd or a.ahdd:
         fw = out / "fw"; fw.mkdir(exist_ok=True)
         if a.fhdd: shutil.copy(_need(a.fhdd, "FHDD6.FLI"), fw / "FHDD6.FLI")
@@ -163,7 +185,8 @@ def main():
     p.add_argument("--fhdd"); p.add_argument("--ahdd")
     p.add_argument("-o", "--out", default="prepare.iso"); p.set_defaults(fn=cmd_prepare_iso)
     p = sub.add_parser("build-sd"); p.add_argument("--maps", required=True)
-    p.add_argument("--out", required=True); p.add_argument("--fhdd"); p.add_argument("--ahdd")
+    p.add_argument("--out", required=True); p.add_argument("--speech"); p.add_argument("--hddfiles")
+    p.add_argument("--fhdd"); p.add_argument("--ahdd")
     p.set_defaults(fn=cmd_build_sd)
     a = ap.parse_args(); a.fn(a)
 
